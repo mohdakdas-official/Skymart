@@ -1,0 +1,17 @@
+:root {
+  --theme-background: #ffffff;
+  --theme-surface: #f8fafc;
+  --theme-foreground: #0d121d;
+  --theme-muted: #64748b;
+  --theme-primary: #059669;
+  --theme-border: #e2e8f0;
+}
+
+:root[data-theme="dark"] {
+  --theme-background: #0d121d;
+  --theme-surface: #1e293b;
+  --theme-foreground: #f8fafc;
+  --theme-muted: #a7b5c7;
+  --theme-primary: #34d399;
+  --theme-border: #334155;
+}
