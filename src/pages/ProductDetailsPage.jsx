@@ -14,49 +14,61 @@ import {
   Package,
 } from "lucide-react";
 
-// Temporary product data
-const products = [
-  {
-    id: "1",
-    slug: "wireless-headphones",
-    name: "Premium Wireless Headphones",
-    category: "Electronics",
-    categorySlug: "electronics",
-    price: 2499,
-    originalPrice: 3499,
-    rating: 4.8,
-    reviewCount: 128,
-    badge: "Bestseller",
-    inStock: true,
-    stockCount: 12,
-    description:
-      "Experience exceptional sound quality with our premium wireless headphones. Designed for comfort, clarity and an immersive listening experience, these headphones are perfect for everyday use.",
-    images: [
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=900",
-      "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=900",
-      "https://images.unsplash.com/photo-1484704849700-f032a568e944?w=900",
-      "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=900",
-    ],
-    features: [
-      "Premium sound quality",
-      "Long-lasting battery life",
-      "Comfortable ergonomic design",
-      "Wireless Bluetooth connectivity",
-    ],
-  },
-];
+import { useProductById } from "../hooks/useProducts";
+import { useDispatch } from "react-redux";
+import { addToCart } from "../store/slices/cartSlice";
+import toast from "react-hot-toast";
 
-const ProductDetailsPage = ({ onAddToCart, onBuyNow }) => {
-  const { slug } = useParams();
+const ProductDetailsPage = () => {
+  const { id } = useParams();
 
-  const product = products.find((item) => item.slug === slug);
+  const dispatch = useDispatch();
 
-  const [selectedImage, setSelectedImage] = useState(0);
+  const { data: product, isLoading, isError } = useProductById(id);
+
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState("description");
   const [isWishlisted, setIsWishlisted] = useState(false);
 
-  if (!product) {
+  if (isLoading) {
+    return (
+      <div className="mx-auto grid max-w-380 grid-cols-1 gap-10 px-4 py-8 lg:grid-cols-2">
+        <div className="aspect-square animate-pulse rounded-3xl bg-muted" />
+
+        <div className="space-y-5">
+          <div className="h-5 w-32 animate-pulse rounded bg-muted" />
+          <div className="h-10 w-3/4 animate-pulse rounded bg-muted" />
+          <div className="h-6 w-28 animate-pulse rounded bg-muted" />
+          <div className="h-24 animate-pulse rounded bg-muted" />
+          <div className="h-12 w-full animate-pulse rounded bg-muted" />
+        </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex min-h-[65vh] flex-col items-center justify-center px-5 text-center">
+        <Package size={48} className="text-muted" />
+
+        <h1 className="mt-5 text-2xl font-bold text-foreground">
+          Unable to Load Product
+        </h1>
+
+        <p className="mt-2 text-sm text-muted">
+          Something went wrong while fetching product details.
+        </p>
+
+        <Link
+          to="/shop"
+          className="mt-6 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground"
+        >
+          Back to Shop
+        </Link>
+      </div>
+    );
+  }
+
+  if (!product?.id) {
     return (
       <div className="flex min-h-[65vh] flex-col items-center justify-center px-5 text-center">
         <Package size={48} className="text-muted" />
@@ -79,25 +91,7 @@ const ProductDetailsPage = ({ onAddToCart, onBuyNow }) => {
     );
   }
 
-  const discount = Math.round(
-    ((product.originalPrice - product.price) / product.originalPrice) * 100,
-  );
-
-  const formatPrice = (price) => `₹${price.toLocaleString("en-IN")}`;
-
-  const handleAddToCart = () => {
-    onAddToCart?.({
-      ...product,
-      quantity,
-    });
-  };
-
-  const handleBuyNow = () => {
-    onBuyNow?.({
-      ...product,
-      quantity,
-    });
-  };
+  const formatPrice = (price) => `$${Number(price).toFixed(2)}`;
 
   return (
     <main className="w-full px-4 py-8 sm:px-6 lg:px-10">
@@ -116,16 +110,13 @@ const ProductDetailsPage = ({ onAddToCart, onBuyNow }) => {
 
           <ChevronRight size={15} />
 
-          <Link
-            to={`/shop?category=${product.categorySlug}`}
-            className="hover:text-primary"
-          >
+          <Link to="/shop" className="hover:text-primary">
             {product.category}
           </Link>
 
           <ChevronRight size={15} />
 
-          <span className="font-medium text-foreground">{product.name}</span>
+          <span className="font-medium text-foreground">{product.title}</span>
         </nav>
 
         {/* Product Overview */}
@@ -134,16 +125,10 @@ const ProductDetailsPage = ({ onAddToCart, onBuyNow }) => {
           <div>
             <div className="group relative aspect-square overflow-hidden rounded-3xl bg-muted">
               <img
-                src={product.images[selectedImage]}
-                alt={product.name}
+                src={product.image}
+                alt={product.title}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
-
-              {product.badge && (
-                <span className="absolute left-5 top-5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">
-                  {product.badge}
-                </span>
-              )}
 
               <button
                 type="button"
@@ -161,7 +146,7 @@ const ProductDetailsPage = ({ onAddToCart, onBuyNow }) => {
             </div>
 
             {/* Thumbnails */}
-            <div className="mt-4 grid grid-cols-4 gap-3">
+            {/* <div className="mt-4 grid grid-cols-4 gap-3">
               {product.images.map((image, index) => (
                 <button
                   key={image}
@@ -180,7 +165,7 @@ const ProductDetailsPage = ({ onAddToCart, onBuyNow }) => {
                   />
                 </button>
               ))}
-            </div>
+            </div> */}
           </div>
 
           {/* Product Information */}
@@ -190,7 +175,7 @@ const ProductDetailsPage = ({ onAddToCart, onBuyNow }) => {
             </p>
 
             <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
-              {product.name}
+              {product.title}
             </h1>
 
             {/* Rating */}
@@ -201,7 +186,7 @@ const ProductDetailsPage = ({ onAddToCart, onBuyNow }) => {
                     key={index}
                     size={17}
                     fill={
-                      index < Math.round(product.rating)
+                      index < Math.round(product.rating.rate)
                         ? "currentColor"
                         : "none"
                     }
@@ -211,55 +196,24 @@ const ProductDetailsPage = ({ onAddToCart, onBuyNow }) => {
               </div>
 
               <span className="text-sm font-semibold text-foreground">
-                {product.rating}
+                {product.rating.rate}
               </span>
 
               <span className="text-sm text-muted">
-                ({product.reviewCount} Reviews)
+                ({product.rating.count} Reviews)
               </span>
             </div>
 
             {/* Price */}
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <span className="text-3xl font-bold text-foreground">
-                {formatPrice(product.price)}
+                {formatPrice(product.price * quantity)}
               </span>
-
-              {product.originalPrice > product.price && (
-                <>
-                  <span className="text-lg text-muted line-through">
-                    {formatPrice(product.originalPrice)}
-                  </span>
-
-                  <span className="rounded-lg bg-emerald-500/10 px-3 py-1 text-sm font-semibold text-emerald-600">
-                    {discount}% OFF
-                  </span>
-                </>
-              )}
             </div>
 
             <p className="mt-5 text-sm leading-7 text-muted">
               {product.description}
             </p>
-
-            {/* Stock */}
-            <div className="mt-6 flex items-center gap-2">
-              <span
-                className={`h-2.5 w-2.5 rounded-full ${
-                  product.inStock ? "bg-emerald-500" : "bg-red-500"
-                }`}
-              />
-
-              <span
-                className={`text-sm font-semibold ${
-                  product.inStock ? "text-emerald-600" : "text-red-500"
-                }`}
-              >
-                {product.inStock
-                  ? `In Stock (${product.stockCount} available)`
-                  : "Currently Out of Stock"}
-              </span>
-            </div>
 
             {/* Quantity */}
             <div className="mt-8">
@@ -284,12 +238,8 @@ const ProductDetailsPage = ({ onAddToCart, onBuyNow }) => {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setQuantity((prev) =>
-                      Math.min(product.stockCount, prev + 1),
-                    )
-                  }
-                  disabled={!product.inStock || quantity >= product.stockCount}
+                  onClick={() => setQuantity((prev) => prev + 1)}
+                  // disabled={!product.inStock || quantity >= product.stockCount}
                   aria-label="Increase quantity"
                   className="p-3 text-muted transition-colors hover:text-foreground disabled:opacity-40"
                 >
@@ -302,22 +252,21 @@ const ProductDetailsPage = ({ onAddToCart, onBuyNow }) => {
             <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button
                 type="button"
-                onClick={handleAddToCart}
-                disabled={!product.inStock}
-                className="flex h-13 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                onClick={() => {
+                  dispatch(addToCart(product, quantity));
+                  toast.success("Product Added to Cart Successfully");
+                }}
+                className="flex h-13 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-foreground cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-50"
               >
                 <ShoppingBag size={19} />
                 Add to Cart
               </button>
-
-              <button
-                type="button"
-                onClick={handleBuyNow}
-                disabled={!product.inStock}
-                className="flex h-13 items-center justify-center rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+              <Link
+                to="/cart"
+                className="flex h-13 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-foreground transition-opacity hover:opacity-90 disabled:opacity-50 border-2 border-border"
               >
-                Buy Now
-              </button>
+                Go to Cart
+              </Link>
             </div>
 
             {/* Benefits */}
@@ -364,59 +313,20 @@ const ProductDetailsPage = ({ onAddToCart, onBuyNow }) => {
         {/* Product Details Tabs */}
         <section className="mt-20 border-t border-border pt-10">
           <div className="flex flex-wrap gap-8 border-b border-border">
-            {[
-              { id: "description", label: "Description" },
-              { id: "features", label: "Features" },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`relative pb-4 text-sm font-semibold transition-colors ${
-                  activeTab === tab.id
-                    ? "text-primary"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {tab.label}
-
-                {activeTab === tab.id && (
-                  <span className="absolute bottom-0 left-0 h-0.5 w-full rounded-full bg-primary" />
-                )}
-              </button>
-            ))}
+            <button className="relative pb-4 text-sm font-semibold transition-colors text-primary">
+              Description
+              <span className="absolute bottom-0 left-0 h-0.5 w-full rounded-full bg-primary" />
+            </button>
           </div>
 
           <div className="max-w-3xl py-8">
-            {activeTab === "description" ? (
-              <>
-                <h2 className="text-xl font-bold text-foreground">
-                  Product Description
-                </h2>
+            <h2 className="text-xl font-bold text-foreground">
+              Product Description
+            </h2>
 
-                <p className="mt-4 text-sm leading-8 text-muted">
-                  {product.description}
-                </p>
-              </>
-            ) : (
-              <>
-                <h2 className="text-xl font-bold text-foreground">
-                  Product Features
-                </h2>
-
-                <ul className="mt-5 space-y-4">
-                  {product.features.map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-center gap-3 text-sm text-muted"
-                    >
-                      <Check size={17} className="shrink-0 text-primary" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
+            <p className="mt-4 text-sm leading-8 text-muted">
+              {product.description}
+            </p>
           </div>
         </section>
       </div>

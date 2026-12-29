@@ -1,11 +1,8 @@
 import { PackageSearch } from "lucide-react";
-import { Link } from "react-router-dom";
 import ProductCardSkeleton from "../home/ProductCardSkeleton";
 import ProductCard from "../home/ProductCard";
 
 const ShopProductGrid = ({ products = [], isLoading, onAddToCart }) => {
-  const formatPrice = (price) => `$${Number(price).toFixed(2)}`;
-
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mb-8">

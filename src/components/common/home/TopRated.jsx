@@ -1,8 +1,5 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { useDispatch } from "react-redux";
-
 import ProductCardSkeleton from "./ProductCardSkeleton";
 import ProductCard from "./ProductCard";
 
@@ -26,7 +23,7 @@ const TopRated = ({ products = [], isLoading, isError, error }) => {
         </div>
 
         <Link
-          to="/products?sort=bestselling"
+          to="/shop"
           className="inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-primary transition-colors"
         >
           View All Products

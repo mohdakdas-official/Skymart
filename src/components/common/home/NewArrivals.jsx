@@ -1,30 +1,9 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  Heart,
-  ShoppingCart,
-  Star,
-  ArrowUpRight,
-} from "lucide-react";
-import { useDispatch } from "react-redux";
-import { addToCart } from "../../../store/slices/cartSlice";
-import toast from "react-hot-toast";
+import { ArrowRight } from "lucide-react";
 import ProductCardSkeleton from "./ProductCardSkeleton";
 import ProductCard from "./ProductCard";
 
-const NewArrivals = ({ products = [], isLoading, isError, error }) => {
-  const dispatch = useDispatch();
-  const [wishlist, setWishlist] = useState([]);
-
-  const toggleWishlist = (id) => {
-    setWishlist((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
-  };
-
-  const formatPrice = (price) => `$${Number(price).toFixed(2)}`;
-
+const NewArrivals = ({ products = [], isLoading }) => {
   return (
     <section className="w-full space-y-7 mb-8">
       {/* Section Header */}
@@ -47,7 +26,7 @@ const NewArrivals = ({ products = [], isLoading, isError, error }) => {
         </div>
 
         <Link
-          to="/products?sort=newest"
+          to="/shop"
           className="inline-flex items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-primary"
         >
           Explore New Arrivals

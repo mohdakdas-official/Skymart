@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { addToCart } from "../../../store/slices/cartSlice";
 import toast from "react-hot-toast";
@@ -18,13 +18,10 @@ const ProductCard = ({ product }) => {
   const formatPrice = (price) => `$${Number(price).toFixed(2)}`;
 
   return (
-    <article
-      key={product.id}
-      className="group min-w-0 overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-300 hover:border-primary/40"
-    >
+    <article className="group min-w-0 overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-300 hover:border-primary/40">
       {/* Product Image */}
       <div className="relative aspect-[4/4.3] overflow-hidden bg-muted">
-        <Link to={`/products/${product.id}`} className="block w-full h-full">
+        <Link to={`/product/${product.id}`} className="block w-full h-full">
           <img
             src={product.image}
             alt={product.title}
@@ -54,7 +51,7 @@ const ProductCard = ({ product }) => {
 
         {/* Quick View */}
         <Link
-          to={`/products/${product.id}`}
+          to={`/product/${product.id}`}
           aria-label={`View ${product.title}`}
           title="Quick view"
           className="absolute bottom-3 left-3 w-10 h-10 flex items-center justify-center rounded-xl bg-background/90 backdrop-blur-md text-foreground transition-colors hover:text-primary"
@@ -67,7 +64,7 @@ const ProductCard = ({ product }) => {
       <div className="p-4">
         <p className="text-xs text-muted">{product.category}</p>
 
-        <Link to={`/products/${product.id}`}>
+        <Link to={`/product/${product.id}`}>
           <h3 className="mt-1.5 text-base font-semibold text-foreground truncate transition-colors hover:text-primary">
             {product.title}
           </h3>
@@ -97,15 +94,8 @@ const ProductCard = ({ product }) => {
         <button
           type="button"
           onClick={() => {
-            try {
-              dispatch(addToCart(product));
-              toast.success(
-                "Add to Cart",
-                "Product Added to Cart Successfully",
-              );
-            } catch (error) {
-              toast.error("Adding Failed", "Adding To Cart Failed");
-            }
+            dispatch(addToCart(product));
+            toast.success("Product added to cart successfully!");
           }}
           className="w-full h-11 mt-4 flex items-center justify-center gap-2 rounded-xl bg-primary text-foreground text-sm font-semibold transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer"
         >

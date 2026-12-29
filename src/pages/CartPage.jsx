@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ShoppingBag,
   Trash2,
@@ -16,11 +16,13 @@ import {
   selectCartTotal,
   updateQuantity,
   removeFromCart,
+  clearCart,
 } from "../store/slices/cartSlice";
 import toast from "react-hot-toast";
 
 const CartPage = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const cartItems = useSelector(selectCartItems);
   const cartCount = useSelector(selectCartCount);
@@ -244,18 +246,8 @@ const CartPage = () => {
             <button
               type="button"
               onClick={() => {
-                try {
-                  dispatch(removeFromCart(cartItems));
-                  toast.success(
-                    "Proceed to CheckOut",
-                    "Order Successfull 🎉 ( Demo )",
-                  );
-                } catch (error) {
-                  toast.error(
-                    "Failed to Proceed with checkout",
-                    "Checkout Failed",
-                  );
-                }
+                dispatch(clearCart());
+                toast.success("Order Successfull 🎉 ( Demo )");
               }}
               className="mt-6 cursor-pointer flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
             >

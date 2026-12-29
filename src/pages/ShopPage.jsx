@@ -8,9 +8,8 @@ const ShopPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("featured");
   const [filterBy, setFilterBy] = useState("all-categories");
-  const { data: products = [], isLoading, isError, error } = useProducts();
-  const { data: categories = [], isLoading: isCategoriesLoading } =
-    useCategories();
+  const { data: products = [], isLoading } = useProducts();
+  const { data: categories = [] } = useCategories();
 
   const filteredProducts = useMemo(() => {
     let result = [...products];
@@ -68,8 +67,9 @@ const ShopPage = () => {
         onFilterChange={setFilterBy}
         totalProducts={filteredProducts.length}
         categories={categories}
+        onClearFilters={() => setSearchQuery("")}
       />
-      <ShopProductGrid products={filteredProducts} />
+      <ShopProductGrid products={filteredProducts} isLoading={isLoading} />
     </div>
   );
 };
