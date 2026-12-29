@@ -2,6 +2,8 @@ import { Link, NavLink } from "react-router-dom";
 import { ShoppingBag, Sun, Moon, LogOut, CircleUser } from "lucide-react";
 import { useTheme } from "../../theme/useTheme";
 import { useState } from "react";
+import { useSelector } from "react-redux";
+import { selectCartCount } from "../../store/slices/cartSlice";
 
 const Navbar = () => {
   // temporarily user useState hook
@@ -18,8 +20,10 @@ const Navbar = () => {
     setTheme(theme === "light" ? "dark" : "light");
   };
 
+  const cartCount = useSelector(selectCartCount);
+
   return (
-    <header className="w-full bg-background border-b border-border sticky">
+    <header className="w-full bg-background border-b border-border sticky top-0 z-100">
       <div className="max-w-400 mx-auto h-18 px-6 lg:px-10 flex items-center justify-between">
         {/* Logo */}
         <Link to="/home" className="flex items-center gap-2">
@@ -92,9 +96,11 @@ const Navbar = () => {
           >
             <ShoppingBag size={20} />
 
-            <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-foreground text-background text-[10px] font-bold flex items-center justify-center">
-              0
-            </span>
+            {cartCount > 0 && (
+              <span className="absolute -top-2 -right-2 min-w-5 h-5 px-1 rounded-full bg-primary text-white text-xs flex items-center justify-center">
+                {cartCount}
+              </span>
+            )}
           </Link>
 
           <button

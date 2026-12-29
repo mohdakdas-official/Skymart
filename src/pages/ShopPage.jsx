@@ -2,14 +2,13 @@ import { useMemo, useState } from "react";
 import ShopHero from "../components/common/shop/ShopHero";
 import ShopProductGrid from "../components/common/shop/ShopProductGrid";
 import ShopToolbar from "../components/common/shop/ShopToolBar";
+import { useProducts } from "../hooks/useProducts";
 
 const ShopPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("featured");
   const [filterBy, setFilterBy] = useState("all-categories");
-
-  // Temporary product data
-  const products = [];
+  const { data: products = [], isLoading, isError, error } = useProducts();
 
   const filteredProducts = useMemo(() => {
     let result = [...products];

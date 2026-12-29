@@ -90,8 +90,8 @@ const AboutPage = () => {
           </p>
 
           <Link
-            to="/products"
-            className="inline-flex items-center gap-2 mt-8 h-12 px-6 rounded-xl bg-primary text-primary text-sm font-semibold hover:opacity-90 transition-opacity"
+            to="/shop"
+            className="inline-flex items-center gap-2 mt-8 h-12 px-6 rounded-xl bg-primary text-foreground text-sm font-semibold hover:opacity-90 transition-opacity"
           >
             Explore Our Store
             <ArrowRight size={18} />
@@ -149,7 +149,7 @@ const AboutPage = () => {
           </div>
 
           <Link
-            to="/products"
+            to="/shop"
             className="inline-flex items-center gap-2 mt-7 text-sm font-semibold text-primary hover:gap-3 transition-all"
           >
             Discover SkyMart
@@ -268,7 +268,7 @@ const AboutPage = () => {
           </p>
 
           <Link
-            to="/products"
+            to="/shop"
             className="inline-flex items-center gap-2 mt-8 px-6 h-12 rounded-xl bg-background text-foreground text-sm font-semibold hover:opacity-90 transition-opacity"
           >
             Start Shopping
@@ -293,7 +293,7 @@ const AboutPage = () => {
         </p>
 
         <Link
-          to="/products"
+          to="/shop"
           className="inline-flex items-center gap-2 mt-7 h-12 px-7 rounded-xl bg-primary text-foreground text-sm font-semibold hover:opacity-90 transition-opacity"
         >
           Start Exploring

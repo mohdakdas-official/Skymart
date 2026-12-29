@@ -5,27 +5,39 @@ import {
   Plus,
   Minus,
   ArrowRight,
-  Tag,
   ShieldCheck,
   Truck,
   ArrowLeft,
 } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  selectCartItems,
+  selectCartCount,
+  selectCartTotal,
+  updateQuantity,
+  removeFromCart,
+} from "../store/slices/cartSlice";
+import toast from "react-hot-toast";
 
-const CartPage = ({
-  cartItems = [],
-  onUpdateQuantity,
-  onRemoveItem,
-  onApplyCoupon,
-}) => {
-  const subtotal = cartItems.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0,
-  );
+const CartPage = () => {
+  const dispatch = useDispatch();
+
+  const cartItems = useSelector(selectCartItems);
+  const cartCount = useSelector(selectCartCount);
+  const subtotal = useSelector(selectCartTotal);
+
+  const handleUpdateQuantity = (id, quantity) => {
+    dispatch(updateQuantity({ id, quantity }));
+  };
+
+  const handleRemoveItem = (id) => {
+    dispatch(removeFromCart(id));
+  };
 
   const shipping = subtotal === 0 || subtotal >= 999 ? 0 : 79;
   const total = subtotal + shipping;
 
-  const formatPrice = (price) => `₹${price.toLocaleString("en-IN")}`;
+  const formatPrice = (price) => `$${Number(price).toFixed(2)}`;
 
   if (!cartItems.length) {
     return (
@@ -75,8 +87,8 @@ const CartPage = ({
                 Shopping Cart
               </h1>
               <p className="mt-2 text-sm text-muted">
-                You have {cartItems.length}{" "}
-                {cartItems.length === 1 ? "item" : "items"} in your cart.
+                You have {cartCount} {cartCount === 1 ? "item" : "items"} in
+                your cart.
               </p>
             </div>
 
@@ -152,7 +164,7 @@ const CartPage = ({
                       <button
                         type="button"
                         onClick={() =>
-                          onUpdateQuantity?.(
+                          handleUpdateQuantity(
                             item.id,
                             Math.max(1, item.quantity - 1),
                           )
@@ -171,7 +183,7 @@ const CartPage = ({
                       <button
                         type="button"
                         onClick={() =>
-                          onUpdateQuantity?.(item.id, item.quantity + 1)
+                          handleUpdateQuantity(item.id, item.quantity + 1)
                         }
                         aria-label="Increase quantity"
                         className="p-2 text-muted transition-colors hover:text-foreground"
@@ -185,7 +197,7 @@ const CartPage = ({
                   <div className="flex justify-end">
                     <button
                       type="button"
-                      onClick={() => onRemoveItem?.(item.id)}
+                      onClick={() => handleRemoveItem(item.id)}
                       aria-label={`Remove ${item.name}`}
                       className="rounded-lg p-2 text-muted transition-colors hover:bg-red-50 hover:text-red-500"
                     >
@@ -229,45 +241,23 @@ const CartPage = ({
               </div>
             </div>
 
-            {/* Coupon */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const formData = new FormData(e.currentTarget);
-                onApplyCoupon?.(formData.get("coupon"));
-              }}
-              className="mt-6"
-            >
-              <label className="mb-2 block text-sm font-semibold text-foreground">
-                Promo Code
-              </label>
-
-              <div className="flex gap-2">
-                <div className="relative min-w-0 flex-1">
-                  <Tag
-                    size={16}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
-                  />
-                  <input
-                    type="text"
-                    name="coupon"
-                    placeholder="Enter code"
-                    className="h-11 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-foreground outline-none focus:border-primary"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="rounded-lg border border-border px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
-                >
-                  Apply
-                </button>
-              </div>
-            </form>
-
             <button
               type="button"
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              onClick={() => {
+                try {
+                  dispatch(removeFromCart(cartItems));
+                  toast.success(
+                    "Proceed to CheckOut",
+                    "Order Successfull 🎉 ( Demo )",
+                  );
+                } catch (error) {
+                  toast.error(
+                    "Failed to Proceed with checkout",
+                    "Checkout Failed",
+                  );
+                }
+              }}
+              className="mt-6 cursor-pointer flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
             >
               Proceed to Checkout
               <ArrowRight size={17} />

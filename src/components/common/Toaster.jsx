@@ -71,7 +71,7 @@ export const useToast = () => {
   return context;
 };
 
-const Toaster = () => {
+const Toaster = ({ children }) => {
   const [toasts, setToasts] = useState([]);
 
   const removeToast = (id) => {
@@ -102,6 +102,8 @@ const Toaster = () => {
 
   return (
     <ToastContext.Provider value={{ toast }}>
+      {children}
+
       {toasts.length > 0 && (
         <div className="fixed right-4 top-4 z-100 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3">
           {toasts.map((item) => (
