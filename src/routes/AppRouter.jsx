@@ -21,7 +21,7 @@ const AppRouter = () => {
             <Route path="shop" element={<ShopPage />} />
             <Route path="about" element={<AboutPage />} />
             <Route path="cart" element={<CartPage />} />
-            <Route path="product" element={<ProductDetailsPage />} />
+            <Route path="product/:id" element={<ProductDetailsPage />} />
           </Route>
           <Route path="auth" element={<AuthLayout />}>
             <Route index element={<Navigate to={"login"} replace />} />

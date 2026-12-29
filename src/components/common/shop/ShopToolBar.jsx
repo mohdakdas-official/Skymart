@@ -1,14 +1,5 @@
 import { Search, SlidersHorizontal, ArrowUpDown, X } from "lucide-react";
 
-const categories = {
-  electronics: "Electronics",
-  fashion: "Fashion",
-  "home-living": "Home & Living",
-  beauty: "Beauty",
-  sports: "Sports & Fitness",
-  accessories: "Accessories",
-};
-
 const sortOptions = {
   "price-low": "Price: Low to High",
   "price-high": "Price: High to Low",
@@ -26,12 +17,15 @@ const ShopToolbar = ({
   totalProducts = 0,
   onFilterClick,
   onClearFilters,
+  categories = [],
 }) => {
   const activeFilters = [];
 
-  if (categories[filterBy]) {
+  const selectedCategory = categories.find((category) => category === filterBy);
+
+  if (selectedCategory) {
     activeFilters.push({
-      label: categories[filterBy],
+      label: selectedCategory,
       onRemove: () => onFilterChange?.("all-categories"),
     });
   }
@@ -120,12 +114,12 @@ const ShopToolbar = ({
               className="w-full sm:w-48 h-12 appearance-none rounded-xl border border-border bg-surface pl-9 pr-4 text-sm text-foreground outline-none focus:border-primary cursor-pointer"
             >
               <option value="all-categories">All Categories</option>
-              <option value="electronics">Electronics</option>
-              <option value="fashion">Fashion</option>
-              <option value="home-living">Home & Living</option>
-              <option value="beauty">Beauty</option>
-              <option value="sports">Sports & Fitness</option>
-              <option value="accessories">Accessories</option>
+
+              {categories.map((category) => (
+                <option key={category} value={category}>
+                  {category.charAt(0).toUpperCase() + category.slice(1)}
+                </option>
+              ))}
             </select>
           </div>
 
