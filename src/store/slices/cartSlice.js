@@ -26,15 +26,16 @@ const cartSlice = createSlice({
   reducers: {
     addToCart: (state, action) => {
       const product = action.payload;
+      const quantity = product.quantity ?? 1;
 
       const existingItem = state.items.find((item) => item.id === product.id);
 
       if (existingItem) {
-        existingItem.quantity += 1;
+        existingItem.quantity += quantity;
       } else {
         state.items.push({
           ...product,
-          quantity: 1,
+          quantity,
         });
       }
     },
@@ -74,3 +75,11 @@ export const selectCartTotal = (state) =>
     (total, item) => total + item.price * item.quantity,
     0,
   );
+
+export const saveCart = (cartItems) => {
+  try {
+    localStorage.setItem("sm-cart", JSON.stringify(cartItems));
+  } catch (error) {
+    console.error("Failed to save cart:", error);
+  }
+};

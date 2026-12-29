@@ -9,14 +9,14 @@ import {
   RotateCcw,
   Minus,
   Plus,
-  Check,
   ChevronRight,
   Package,
 } from "lucide-react";
 
-import { useProductById } from "../hooks/useProducts";
-import { useDispatch } from "react-redux";
-import { addToCart } from "../store/slices/cartSlice";
+import { useProductById, useProductsByCategory } from "../hooks/useProducts";
+import { useDispatch, useSelector } from "react-redux";
+import { addToCart, selectCartItems } from "../store/slices/cartSlice";
+import ProductCard from "../components/common/home/ProductCard";
 import toast from "react-hot-toast";
 
 const ProductDetailsPage = () => {
@@ -24,7 +24,16 @@ const ProductDetailsPage = () => {
 
   const dispatch = useDispatch();
 
+  const cartItems = useSelector(selectCartItems);
+
   const { data: product, isLoading, isError } = useProductById(id);
+  const { data: relatedProductsData = [], isLoading: isRelatedLoading } =
+    useProductsByCategory(product?.category);
+  const isInCart = cartItems.some((item) => item.id === product?.id);
+
+  const relatedProducts = relatedProductsData
+    .filter((item) => item.id !== product.id)
+    .slice(0, 4);
 
   const [quantity, setQuantity] = useState(1);
   const [isWishlisted, setIsWishlisted] = useState(false);
@@ -144,28 +153,6 @@ const ProductDetailsPage = () => {
                 />
               </button>
             </div>
-
-            {/* Thumbnails */}
-            {/* <div className="mt-4 grid grid-cols-4 gap-3">
-              {product.images.map((image, index) => (
-                <button
-                  key={image}
-                  type="button"
-                  onClick={() => setSelectedImage(index)}
-                  className={`aspect-square overflow-hidden rounded-xl border-2 transition-colors ${
-                    selectedImage === index
-                      ? "border-primary"
-                      : "border-border hover:border-primary/50"
-                  }`}
-                >
-                  <img
-                    src={image}
-                    alt={`${product.name} view ${index + 1}`}
-                    className="h-full w-full object-cover"
-                  />
-                </button>
-              ))}
-            </div> */}
           </div>
 
           {/* Product Information */}
@@ -216,57 +203,77 @@ const ProductDetailsPage = () => {
             </p>
 
             {/* Quantity */}
-            <div className="mt-8">
-              <p className="mb-3 text-sm font-semibold text-foreground">
-                Quantity
-              </p>
+            {isInCart && (
+              <div className="mt-8">
+                <p className="mb-3 text-sm font-semibold text-foreground">
+                  Quantity
+                </p>
 
-              <div className="inline-flex items-center rounded-xl border border-border">
-                <button
-                  type="button"
-                  onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
-                  disabled={quantity <= 1}
-                  aria-label="Decrease quantity"
-                  className="p-3 text-muted transition-colors hover:text-foreground disabled:opacity-40"
-                >
-                  <Minus size={17} />
-                </button>
+                <div className="inline-flex items-center rounded-xl border border-border">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
+                    disabled={quantity <= 1}
+                    aria-label="Decrease quantity"
+                    className="p-3 text-muted transition-colors hover:text-foreground disabled:opacity-40"
+                  >
+                    <Minus size={17} />
+                  </button>
 
-                <span className="min-w-12 text-center text-sm font-semibold text-foreground">
-                  {quantity}
-                </span>
+                  <span className="min-w-12 text-center text-sm font-semibold text-foreground">
+                    {quantity}
+                  </span>
 
-                <button
-                  type="button"
-                  onClick={() => setQuantity((prev) => prev + 1)}
-                  // disabled={!product.inStock || quantity >= product.stockCount}
-                  aria-label="Increase quantity"
-                  className="p-3 text-muted transition-colors hover:text-foreground disabled:opacity-40"
-                >
-                  <Plus size={17} />
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((prev) => prev + 1)}
+                    aria-label="Increase quantity"
+                    className="p-3 text-muted transition-colors hover:text-foreground"
+                  >
+                    <Plus size={17} />
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Actions */}
             <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => {
-                  dispatch(addToCart(product, quantity));
-                  toast.success("Product Added to Cart Successfully");
+                  const quantityToAdd = isInCart ? quantity : 1;
+
+                  dispatch(
+                    addToCart({
+                      ...product,
+                      quantity: quantityToAdd,
+                    }),
+                  );
+
+                  toast.success(
+                    isInCart
+                      ? `${quantityToAdd} more item(s) added to cart!`
+                      : "Product added to cart successfully!",
+                  );
+
+                  if (!isInCart) {
+                    setQuantity(1);
+                  }
                 }}
-                className="flex h-13 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-foreground cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-50"
+                className="flex h-13 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-foreground transition-opacity hover:opacity-90"
               >
                 <ShoppingBag size={19} />
-                Add to Cart
+
+                {isInCart ? "Added to Cart" : "Add to Cart"}
               </button>
-              <Link
-                to="/cart"
-                className="flex h-13 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-foreground transition-opacity hover:opacity-90 disabled:opacity-50 border-2 border-border"
-              >
-                Go to Cart
-              </Link>
+              {isInCart && (
+                <Link
+                  to="/cart"
+                  className="flex h-13 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-foreground transition-opacity hover:opacity-90 disabled:opacity-50 border-2 border-border"
+                >
+                  Go to Cart
+                </Link>
+              )}
             </div>
 
             {/* Benefits */}
@@ -329,6 +336,50 @@ const ProductDetailsPage = () => {
             </p>
           </div>
         </section>
+
+        {/* Related Products */}
+        {(isRelatedLoading || relatedProducts.length > 0) && (
+          <section className="mt-20 border-t border-border pt-12">
+            <div className="mb-8">
+              <p className="text-sm font-semibold uppercase tracking-[0.15em] text-primary">
+                You May Also Like
+              </p>
+
+              <h2 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
+                Related Products
+              </h2>
+
+              <p className="mt-2 text-sm text-muted">
+                Explore more products from the same category.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {isRelatedLoading
+                ? Array.from({ length: 4 }).map((_, index) => (
+                    <div
+                      key={index}
+                      className="animate-pulse overflow-hidden rounded-2xl border border-border bg-surface"
+                    >
+                      <div className="aspect-[4/4.3] bg-muted" />
+
+                      <div className="space-y-3 p-4">
+                        <div className="h-3 w-20 rounded bg-muted" />
+                        <div className="h-5 w-full rounded bg-muted" />
+                        <div className="h-5 w-2/3 rounded bg-muted" />
+                        <div className="h-8 w-24 rounded bg-muted" />
+                      </div>
+                    </div>
+                  ))
+                : relatedProducts.map((relatedProduct) => (
+                    <ProductCard
+                      key={relatedProduct.id}
+                      product={relatedProduct}
+                    />
+                  ))}
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );
