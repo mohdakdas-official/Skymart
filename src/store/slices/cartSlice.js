@@ -2,7 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 
 const loadCart = () => {
   try {
-    const savedCart = localStorage.getItem("sm-cart");
+    const savedCart = localStorage.getItem("skymart-cart");
 
     if (!savedCart) return [];
 
@@ -78,7 +78,7 @@ export const selectCartTotal = (state) =>
 
 export const saveCart = (cartItems) => {
   try {
-    localStorage.setItem("sm-cart", JSON.stringify(cartItems));
+    localStorage.setItem("skymart-cart", JSON.stringify(cartItems));
   } catch (error) {
     console.error("Failed to save cart:", error);
   }
