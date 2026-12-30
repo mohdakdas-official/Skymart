@@ -1,7 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
 import { ShoppingBag, Sun, Moon, LogOut, CircleUser } from "lucide-react";
 import { useTheme } from "../../theme/useTheme";
-import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { selectCartCount } from "../../store/slices/cartSlice";
 import { logout, selectUser } from "../../store/slices/authSlice";

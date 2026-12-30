@@ -1,9 +1,11 @@
 import { Toaster } from "react-hot-toast";
 import AppRouter from "./routes/AppRouter";
+import SmoothScroll from "./components/common/SmoothScroll";
 
 const App = () => {
   return (
     <>
+      <SmoothScroll />
       <AppRouter />
 
       <Toaster
