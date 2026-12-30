@@ -37,7 +37,7 @@ const RegisterPage = () => {
         <div className="absolute inset-0 bg-linear-to-br from-[#101B22]/95 via-[#101B22]/75 to-[#101B22]/50" />
 
         <div className="relative z-10">
-          <Link to="/" className="inline-flex items-center gap-3">
+          <Link to="/auth/login" className="inline-flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <ShoppingBag size={23} />
             </div>
@@ -96,7 +96,7 @@ const RegisterPage = () => {
         <div className="mx-auto w-full max-w-md">
           {/* Mobile Logo */}
           <Link
-            to="/"
+            to="/auth/login"
             className="mb-10 inline-flex items-center gap-2 lg:hidden"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
@@ -137,7 +137,7 @@ const RegisterPage = () => {
 
           <div className="mt-10 border-t border-border pt-6 text-center">
             <Link
-              to="/"
+              to="/auth/login"
               className="text-sm font-medium text-muted transition-colors hover:text-primary"
             >
               ← Back to Store

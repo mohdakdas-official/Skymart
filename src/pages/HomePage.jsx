@@ -8,11 +8,14 @@ import ShopByCategory from "../components/common/home/ShopByCategory";
 import TopRated from "../components/common/home/TopRated";
 import NewArrivals from "../components/common/home/NewArrivals";
 
+import { selectUser } from "../store/slices/authSlice";
+
 import { useProducts, useCategories } from "../hooks/useProducts";
 
 import { selectCartCount, selectCartTotal } from "../store/slices/cartSlice";
 
 const HomePage = () => {
+  const user = useSelector(selectUser);
   const {
     data: products = [],
     isLoading,
@@ -41,7 +44,11 @@ const HomePage = () => {
 
   return (
     <div className="max-w-400 px-10 flex flex-col items-stretch mx-auto">
-      <HomeHero productCount={products.length} />
+      <HomeHero
+        user={user}
+        productCount={products.length}
+        isLoading={isLoading}
+      />
 
       <HomeStats
         cartItems={cartItems}

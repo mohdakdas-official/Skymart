@@ -4,7 +4,8 @@ import { ArrowRight } from "lucide-react";
 const HomeHero = ({
   user,
   productCount = 0,
-  deliveryThreshold = 999,
+  isLoading = false,
+  deliveryThreshold = 100,
   shopNowTo = "/shop",
   viewAllTo = "/shop",
 }) => {
@@ -13,7 +14,7 @@ const HomeHero = ({
   const greeting =
     hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
-  const firstName = user?.name?.trim().split(/\s+/)[0] || "there";
+  const firstName = user?.fullName?.trim().split(/\s+/)[0] || "there";
 
   return (
     <section className="w-full">
@@ -68,7 +69,7 @@ const HomeHero = ({
           {/* Products Available */}
           <div className="flex-1 sm:flex-none flex flex-col items-center justify-center min-h-23.5 px-5 py-4 rounded-2xl border border-primary/30 bg-primary/10">
             <span className="text-3xl font-bold text-primary">
-              {productCount}+
+              {isLoading ? "..." : productCount}+
             </span>
 
             <span className="mt-1 text-xs text-muted whitespace-nowrap">
@@ -81,7 +82,7 @@ const HomeHero = ({
             <span className="text-2xl font-bold text-foreground">Free</span>
 
             <span className="mt-1 text-xs text-muted whitespace-nowrap">
-              Delivery on ₹{deliveryThreshold}+
+              Delivery on ${deliveryThreshold}+
             </span>
           </div>
         </div>
