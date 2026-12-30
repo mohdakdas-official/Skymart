@@ -2,12 +2,17 @@ import { Link, NavLink } from "react-router-dom";
 import { ShoppingBag, Sun, Moon, LogOut, CircleUser } from "lucide-react";
 import { useTheme } from "../../theme/useTheme";
 import { useState } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { selectCartCount } from "../../store/slices/cartSlice";
+import { logout, selectUser } from "../../store/slices/authSlice";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 
 const Navbar = () => {
-  // temporarily user useState hook
-  const [user, setUser] = useState(null);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const user = useSelector(selectUser);
   const { theme, setTheme } = useTheme();
 
   const navLinks = [
@@ -21,6 +26,18 @@ const Navbar = () => {
   };
 
   const cartCount = useSelector(selectCartCount);
+
+  const handleLogout = async () => {
+    try {
+      await dispatch(logout()).unwrap();
+
+      toast.success("Logged out successfully.");
+
+      navigate("/auth/login", { replace: true });
+    } catch (error) {
+      toast.error("Failed to logout. Please try again.");
+    }
+  };
 
   return (
     <header className="w-full bg-background border-b border-border sticky top-0 z-100">
@@ -58,14 +75,14 @@ const Navbar = () => {
           {user ? (
             <div
               className="flex items-center gap-3 px-3 h-10 rounded-xl bg-surface border border-border"
-              title={user.name}
+              title={user.fullName}
             >
               <div className="w-7 h-7 flex items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <CircleUser size={18} />
               </div>
 
               <span className="text-sm font-medium text-foreground">
-                {user.name}
+                {user.fullName}
               </span>
             </div>
           ) : (
@@ -106,6 +123,7 @@ const Navbar = () => {
           <button
             aria-label="Logout"
             title="Logout"
+            onClick={handleLogout}
             className="relative w-10 h-10 cursor-pointer flex items-center justify-center rounded-xl text-foreground bg-surface hover:text-[rgb(248,113,113)] hover:bg-[#ef444433] border hover:border-[#ef44444d] border-border transition-colors"
           >
             <LogOut size={20} />

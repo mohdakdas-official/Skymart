@@ -2,7 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 
 const loadCart = () => {
   try {
-    const savedCart = localStorage.getItem("cart");
+    const savedCart = localStorage.getItem("sm-cart");
 
     if (!savedCart) return [];
 

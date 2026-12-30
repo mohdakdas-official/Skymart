@@ -1,14 +1,31 @@
+import { useEffect } from "react";
+import { useSelector } from "react-redux";
+import toast from "react-hot-toast";
+
 import HomeHero from "../components/common/home/HomeHero";
 import HomeStats from "../components/common/home/HomeStats";
 import ShopByCategory from "../components/common/home/ShopByCategory";
 import TopRated from "../components/common/home/TopRated";
 import NewArrivals from "../components/common/home/NewArrivals";
-import { useProducts } from "../hooks/useProducts";
-import toast from "react-hot-toast";
-import { useEffect } from "react";
+
+import { useProducts, useCategories } from "../hooks/useProducts";
+
+import { selectCartCount, selectCartTotal } from "../store/slices/cartSlice";
 
 const HomePage = () => {
-  const { data: products = [], isLoading, isError, error } = useProducts();
+  const {
+    data: products = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useProducts();
+
+  const { data: categories = [] } = useCategories();
+
+  // Redux cart data
+  const cartItems = useSelector(selectCartCount);
+  const cartValue = useSelector(selectCartTotal);
 
   useEffect(() => {
     if (isError) {
@@ -24,20 +41,31 @@ const HomePage = () => {
 
   return (
     <div className="max-w-400 px-10 flex flex-col items-stretch mx-auto">
-      <HomeHero />
-      <HomeStats />
-      <ShopByCategory />
+      <HomeHero productCount={products.length} />
+
+      <HomeStats
+        cartItems={cartItems}
+        cartValue={cartValue}
+        topProducts={topRated.length}
+        categories={categories.length}
+      />
+
+      <ShopByCategory categories={categories} products={products} />
+
       <TopRated
         products={topRated}
         isLoading={isLoading}
         isError={isError}
         error={error}
+        onRetry={refetch}
       />
+
       <NewArrivals
         products={newArrivals}
         isLoading={isLoading}
         isError={isError}
         error={error}
+        onRetry={refetch}
       />
     </div>
   );

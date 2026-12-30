@@ -1,8 +1,29 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import RegisterForm from "../components/common/Auth/RegisterForm";
 import { ShoppingBag, ShieldCheck, Truck, Headphones } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import toast from "react-hot-toast";
+
+import { register, selectAuthStatus } from "../store/slices/authSlice";
 
 const RegisterPage = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const status = useSelector(selectAuthStatus);
+  const isLoading = status === "loading";
+
+  const handleRegister = async (userData) => {
+    try {
+      await dispatch(register(userData)).unwrap();
+
+      toast.success("Account created successfully!");
+
+      navigate("/home", { replace: true });
+    } catch (error) {
+      toast.error(error || "Registration failed. Please try again.");
+    }
+  };
   return (
     <main className="min-h-screen w-full grid lg:grid-cols-2 bg-background">
       {/* Left Visual Section */}
@@ -102,7 +123,7 @@ const RegisterPage = () => {
             </p>
           </div>
 
-          <RegisterForm />
+          <RegisterForm onSubmit={handleRegister} isLoading={isLoading} />
 
           <p className="mt-8 text-center text-sm text-muted">
             Already have an account?{" "}

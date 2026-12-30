@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import ShopHero from "../components/common/shop/ShopHero";
 import ShopProductGrid from "../components/common/shop/ShopProductGrid";
 import ShopToolbar from "../components/common/shop/ShopToolBar";
@@ -7,7 +8,8 @@ import { useProducts, useCategories } from "../hooks/useProducts";
 const ShopPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("featured");
-  const [filterBy, setFilterBy] = useState("all-categories");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filterBy = searchParams.get("category") || "all-categories";
   const { data: products = [], isLoading } = useProducts();
   const { data: categories = [] } = useCategories();
 
@@ -55,6 +57,20 @@ const ShopPage = () => {
     return result;
   }, [products, searchQuery, filterBy, sortBy]);
 
+  const handleCategoryChange = (category) => {
+    setSearchParams((params) => {
+      const nextParams = new URLSearchParams(params);
+
+      if (category === "all-categories") {
+        nextParams.delete("category");
+      } else {
+        nextParams.set("category", category);
+      }
+
+      return nextParams;
+    });
+  };
+
   return (
     <div className="max-w-400 mx-auto px-4 sm:px-6 lg:px-10">
       <ShopHero />
@@ -64,7 +80,7 @@ const ShopPage = () => {
         sortBy={sortBy}
         onSortChange={setSortBy}
         filterBy={filterBy}
-        onFilterChange={setFilterBy}
+        onFilterChange={handleCategoryChange}
         totalProducts={filteredProducts.length}
         categories={categories}
         onClearFilters={() => setSearchQuery("")}

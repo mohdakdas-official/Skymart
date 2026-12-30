@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 const HomeHero = ({
   user,
-  productCount = 20,
+  productCount = 0,
   deliveryThreshold = 999,
   shopNowTo = "/shop",
   viewAllTo = "/shop",

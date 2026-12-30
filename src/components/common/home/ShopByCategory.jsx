@@ -1,65 +1,55 @@
 import { ArrowUpRight, ArrowRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 
-const categories = [
-  {
-    id: 1,
+const categoryConfig = {
+  electronics: {
     name: "Electronics",
     description: "Upgrade your everyday tech.",
-    slug: "electronics",
-    count: "120+ Products",
     badge: "Most Popular",
     image:
       "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=1000&q=85",
-    size: "md:col-span-2 md:row-span-2",
   },
-  {
-    id: 2,
-    name: "Fashion",
-    description: "Find your signature style.",
-    slug: "fashion",
-    count: "85+ Products",
+
+  jewelery: {
+    name: "Jewelery",
+    description: "Discover pieces that define your style.",
     badge: "Trending",
     image:
-      "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=900&q=85",
-    size: "",
+      "https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=900&q=85",
   },
-  {
-    id: 3,
-    name: "Home & Living",
-    description: "Make every corner yours.",
-    slug: "home-living",
-    count: "60+ Products",
+
+  "men's clothing": {
+    name: "Men's Clothing",
+    description: "Find your signature style.",
     badge: "",
     image:
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=900&q=85",
-    size: "",
+      "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=900&q=85",
   },
-  {
-    id: 4,
-    name: "Beauty",
-    description: "A little care goes a long way.",
-    slug: "beauty",
-    count: "45+ Products",
+
+  "women's clothing": {
+    name: "Women's Clothing",
+    description: "Explore styles made for you.",
     badge: "Popular",
     image:
-      "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=900&q=85",
-    size: "",
+      "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=900&q=85",
   },
-  {
-    id: 5,
-    name: "Sports & Fitness",
-    description: "Gear up. Push further.",
-    slug: "sports",
-    count: "50+ Products",
-    badge: "",
-    image:
-      "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=900&q=85",
-    size: "",
-  },
-];
+};
 
-const ShopByCategory = () => {
+const ShopByCategory = ({ categories = [], products = [] }) => {
+  const categoryItems = categories
+    .map((category) => {
+      const config = categoryConfig[category];
+
+      return {
+        id: category,
+        slug: category,
+        ...config,
+        count: products.filter((product) => product.category === category)
+          .length,
+      };
+    })
+    .filter((category) => category.name);
+
   return (
     <section className="w-full space-y-7 mb-8">
       {/* Section Header */}
@@ -82,7 +72,7 @@ const ShopByCategory = () => {
         </div>
 
         <Link
-          to="/categories"
+          to="/shop"
           className="inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-primary transition-colors"
         >
           Explore All Categories
@@ -92,12 +82,12 @@ const ShopByCategory = () => {
 
       {/* Category Bento Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 md:grid-rows-2 gap-4">
-        {categories.map((category, index) => (
+        {categoryItems.map((category, index) => (
           <Link
             key={category.id}
-            to={`/products?category=${category.slug}`}
-            className={`group relative isolate overflow-hidden min-h-64 md:min-h-0 rounded-2xl border border-border bg-surface ${category.size} ${
-              index === 0 ? "md:min-h-125" : ""
+            to={`/shop?category=${encodeURIComponent(category.slug)}`}
+            className={`group relative isolate overflow-hidden min-h-64 md:min-h-0 rounded-2xl border border-border bg-surface ${
+              index === 0 ? "md:col-span-2 md:row-span-2 md:min-h-125" : ""
             }`}
           >
             {/* Category Image */}
@@ -126,7 +116,7 @@ const ShopByCategory = () => {
             {/* Category Content */}
             <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
               <p className="text-xs text-white/70 font-medium mb-2">
-                {category.count}
+                {category.count} Products
               </p>
 
               <h3

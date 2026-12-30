@@ -1,31 +1,24 @@
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { Eye, EyeOff, Mail, Lock, User } from "lucide-react";
 
-const RegisterForm = ({ onSubmit }) => {
+const RegisterForm = ({ onSubmit, isLoading = false }) => {
   const [showPassword, setShowPassword] = useState(false);
 
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    password: "",
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    defaultValues: {
+      fullName: "",
+      email: "",
+      password: "",
+    },
   });
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSubmit?.(formData);
-  };
-
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       {/* Full Name */}
       <div>
         <label
@@ -44,16 +37,24 @@ const RegisterForm = ({ onSubmit }) => {
           <input
             type="text"
             id="fullName"
-            name="fullName"
-            value={formData.fullName}
-            onChange={handleChange}
             placeholder="Enter your full name"
             autoComplete="name"
-            required
-            minLength={2}
+            {...register("fullName", {
+              required: "Full name is required.",
+              minLength: {
+                value: 2,
+                message: "Name must contain at least 2 characters.",
+              },
+              validate: (value) =>
+                value.trim().length >= 2 || "Please enter a valid name.",
+            })}
             className="h-12 w-full rounded-xl border border-border bg-surface pl-11 pr-4 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-primary"
           />
         </div>
+
+        {errors.fullName && (
+          <p className="mt-2 text-xs text-red-500">{errors.fullName.message}</p>
+        )}
       </div>
 
       {/* Email */}
@@ -74,15 +75,22 @@ const RegisterForm = ({ onSubmit }) => {
           <input
             type="email"
             id="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
             placeholder="you@example.com"
             autoComplete="email"
-            required
+            {...register("email", {
+              required: "Email address is required.",
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: "Please enter a valid email address.",
+              },
+            })}
             className="h-12 w-full rounded-xl border border-border bg-surface pl-11 pr-4 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-primary"
           />
         </div>
+
+        {errors.email && (
+          <p className="mt-2 text-xs text-red-500">{errors.email.message}</p>
+        )}
       </div>
 
       {/* Password */}
@@ -103,13 +111,15 @@ const RegisterForm = ({ onSubmit }) => {
           <input
             type={showPassword ? "text" : "password"}
             id="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
             placeholder="Create a password"
             autoComplete="new-password"
-            required
-            minLength={8}
+            {...register("password", {
+              required: "Password is required.",
+              minLength: {
+                value: 8,
+                message: "Password must be at least 8 characters.",
+              },
+            })}
             className="h-12 w-full rounded-xl border border-border bg-surface pl-11 pr-12 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-primary"
           />
 
@@ -123,17 +133,22 @@ const RegisterForm = ({ onSubmit }) => {
           </button>
         </div>
 
-        <p className="mt-2 text-xs text-muted">
-          Password must be at least 8 characters long.
-        </p>
+        {errors.password ? (
+          <p className="mt-2 text-xs text-red-500">{errors.password.message}</p>
+        ) : (
+          <p className="mt-2 text-xs text-muted">
+            Password must be at least 8 characters long.
+          </p>
+        )}
       </div>
 
       {/* Submit */}
       <button
         type="submit"
-        className="flex h-12 w-full items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+        disabled={isLoading}
+        className="flex h-12 w-full items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground cursor-pointer transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        Create Account
+        {isLoading ? "Creating Account..." : "Create Account"}
       </button>
     </form>
   );

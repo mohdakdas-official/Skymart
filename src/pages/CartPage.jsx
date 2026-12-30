@@ -260,7 +260,7 @@ const CartPage = () => {
                 dispatch(clearCart());
                 toast.success("Cart Cleared Successfully");
               }}
-              className="mt-6 cursor-pointer flex w-full items-center justify-center gap-2 rounded-xl bg-red-700/80 px-5 py-3.5 text-sm font-semibold text-red-950 transition-opacity hover:opacity-90"
+              className="mt-6 cursor-pointer flex w-full items-center justify-center gap-2 rounded-xl bg-red-700 px-5 py-3.5 text-sm font-semibold text-foreground transition-opacity hover:opacity-90"
             >
               Clear Cart
               <ArrowRight size={17} />

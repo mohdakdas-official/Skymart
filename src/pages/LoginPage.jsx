@@ -1,8 +1,31 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import LoginForm from "../components/common/Auth/LoginForm";
 import { ShoppingBag, ShieldCheck, Truck, Headphones } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import toast from "react-hot-toast";
+import { login, selectAuthStatus } from "../store/slices/authSlice";
 
 const LoginPage = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const status = useSelector(selectAuthStatus);
+  const isLoading = status === "loading";
+
+  const handleLogin = async (credentials) => {
+    try {
+      await dispatch(login(credentials)).unwrap();
+
+      toast.success("Welcome back!");
+
+      const redirectTo = location.state?.from?.pathname || "/home";
+      navigate(redirectTo, { replace: true });
+    } catch (error) {
+      toast.error(error || "Login failed. Please try again.");
+    }
+  };
+
   return (
     <main className="min-h-screen w-full grid lg:grid-cols-2 bg-background">
       {/* Left Visual Section */}
@@ -100,7 +123,7 @@ const LoginPage = () => {
             </p>
           </div>
 
-          <LoginForm />
+          <LoginForm onSubmit={handleLogin} isLoading={isLoading} />
 
           <p className="mt-8 text-center text-sm text-muted">
             Don't have an account?{" "}

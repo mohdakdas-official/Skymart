@@ -1,31 +1,23 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useForm } from "react-hook-form";
 import { Eye, EyeOff, Mail, Lock } from "lucide-react";
 
-const LoginForm = ({ onSubmit, onGoogleLogin }) => {
+const LoginForm = ({ onSubmit, isLoading = false }) => {
   const [showPassword, setShowPassword] = useState(false);
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-    rememberMe: false,
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    defaultValues: {
+      email: "",
+      password: "",
+    },
   });
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: type === "checkbox" ? checked : value,
-    }));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSubmit?.(formData);
-  };
-
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       {/* Email */}
       <div>
         <label
@@ -44,27 +36,32 @@ const LoginForm = ({ onSubmit, onGoogleLogin }) => {
           <input
             type="email"
             id="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
             placeholder="you@example.com"
             autoComplete="email"
-            required
+            {...register("email", {
+              required: "Email address is required.",
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: "Please enter a valid email address.",
+              },
+            })}
             className="h-12 w-full rounded-xl border border-border bg-surface pl-11 pr-4 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-primary"
           />
         </div>
+
+        {errors.email && (
+          <p className="mt-2 text-xs text-red-500">{errors.email.message}</p>
+        )}
       </div>
 
       {/* Password */}
       <div>
-        <div className="mb-2 flex items-center justify-between">
-          <label
-            htmlFor="password"
-            className="text-sm font-semibold text-foreground"
-          >
-            Password
-          </label>
-        </div>
+        <label
+          htmlFor="password"
+          className="mb-2 block text-sm font-semibold text-foreground"
+        >
+          Password
+        </label>
 
         <div className="relative">
           <Lock
@@ -75,12 +72,15 @@ const LoginForm = ({ onSubmit, onGoogleLogin }) => {
           <input
             type={showPassword ? "text" : "password"}
             id="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
             placeholder="Enter your password"
             autoComplete="current-password"
-            required
+            {...register("password", {
+              required: "Password is required.",
+              minLength: {
+                value: 8,
+                message: "Password must be at least 8 characters.",
+              },
+            })}
             className="h-12 w-full rounded-xl border border-border bg-surface pl-11 pr-12 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-primary"
           />
 
@@ -93,14 +93,19 @@ const LoginForm = ({ onSubmit, onGoogleLogin }) => {
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
+
+        {errors.password && (
+          <p className="mt-2 text-xs text-red-500">{errors.password.message}</p>
+        )}
       </div>
 
       {/* Submit */}
       <button
         type="submit"
-        className="flex h-12 w-full items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+        disabled={isLoading}
+        className="flex h-12 w-full items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground cursor-pointer transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        Sign In
+        {isLoading ? "Signing In..." : "Sign In"}
       </button>
     </form>
   );

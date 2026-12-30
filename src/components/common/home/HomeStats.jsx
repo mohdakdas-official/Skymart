@@ -3,9 +3,8 @@ import { Package, TrendingUp, Star, Tag } from "lucide-react";
 const HomeStats = ({
   cartItems = 0,
   cartValue = 0,
-  topProducts = 5,
-  categories = 6,
-  currencySymbol = "₹",
+  topProducts = 0,
+  categories = 0,
 }) => {
   const stats = [
     {
@@ -20,7 +19,7 @@ const HomeStats = ({
     {
       id: 2,
       icon: TrendingUp,
-      value: `${currencySymbol}${Number(cartValue).toFixed(2)}`,
+      value: `$${Number(cartValue).toFixed(2)}`,
       label: "Cart Value",
       description: "Ready to checkout",
       color: "text-blue-400",
