@@ -72,7 +72,7 @@ const ShopPage = () => {
   };
 
   return (
-    <div className="max-w-400 mx-auto px-4 sm:px-6 lg:px-10">
+    <div className="w-full max-w-400 mx-auto px-4 sm:px-6 lg:px-10 flex flex-col items-stretch">
       <ShopHero />
       <ShopToolbar
         searchQuery={searchQuery}

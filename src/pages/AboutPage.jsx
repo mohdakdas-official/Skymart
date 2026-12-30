@@ -57,7 +57,7 @@ const stats = [
 
 const AboutPage = () => {
   return (
-    <main className="max-w-380 space-y-20 sm:space-y-28 pb-12 mt-8 mx-auto">
+    <main className="w-full max-w-400 mx-auto px-4 sm:px-6 lg:px-10 flex flex-col items-stretch">
       {/* Hero Section */}
       <section className="relative overflow-hidden min-h-110 flex items-center rounded-3xl border border-border bg-surface">
         <div className="absolute inset-0">
