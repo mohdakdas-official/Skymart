@@ -71,7 +71,7 @@ const CartPage = () => {
   }
 
   return (
-    <section className="w-full px-4 py-10 sm:px-6 lg:px-10">
+    <section className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
       <div className="mx-auto w-full max-w-380">
         {/* Header */}
         <div className="mb-8">
@@ -123,12 +123,12 @@ const CartPage = () => {
                   {/* Product */}
                   <div className="flex min-w-0 items-center gap-4">
                     <Link
-                      to={`/products/${item.slug}`}
+                      to={`/product/${item.id}`}
                       className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-muted"
                     >
                       <img
                         src={item.image}
-                        alt={item.name}
+                        alt={item.title}
                         className="h-full w-full object-cover"
                       />
                     </Link>
@@ -139,10 +139,10 @@ const CartPage = () => {
                       </p>
 
                       <Link
-                        to={`/products/${item.slug}`}
+                        to={`/product/${item.id}`}
                         className="mt-1 block line-clamp-2 text-sm font-semibold text-foreground hover:text-primary"
                       >
-                        {item.name}
+                        {item.title}
                       </Link>
 
                       <p className="mt-2 text-sm font-bold text-foreground sm:hidden">
@@ -200,7 +200,7 @@ const CartPage = () => {
                     <button
                       type="button"
                       onClick={() => handleRemoveItem(item.id)}
-                      aria-label={`Remove ${item.name}`}
+                      aria-label={`Remove ${item.title}`}
                       className="rounded-lg p-2 text-muted transition-colors hover:bg-red-50 hover:text-red-500"
                     >
                       <Trash2 size={17} />
@@ -274,7 +274,7 @@ const CartPage = () => {
 
               <div className="flex items-center gap-3 text-xs text-muted">
                 <Truck size={18} className="shrink-0 text-primary" />
-                Free shipping on orders above ₹999
+                Free shipping on orders above $999
               </div>
             </div>
           </aside>
